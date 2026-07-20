@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sasuke - Tối Ưu Hệ Thống</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-body: #05020a;
+            --bg-app: rgba(10, 5, 15, 0.95); 
+            --panel-bg: rgba(15, 8, 25, 0.95);
+            --primary-theme: #a855f7; 
+            --primary-theme-glow: rgba(168, 85, 247, 0.5);
+            --text-main: #ffffff;
+            --text-muted: #9b8c9c;
+            --border-color: #3b1c54;
+            --success-green: #00ff41;
+            --gold-vip: #ffd700;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background: radial-gradient(circle at top, #1e0b36, #05020a); 
+            min-height: 100vh;
+            display: flex; justify-content: center; color: var(--text-main); overflow-x: hidden; 
+        }
+        
+        .app-container { width: 100%; max-width: 414px; background-color: var(--bg-app); min-height: 100vh; border-left: 1px solid var(--border-color); border-right: 1px solid var(--border-color); position: relative; box-shadow: 0 0 30px var(--primary-theme-glow); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+
+        /* ================== LOGIN / KEY SCREEN ================== */
+        #login-screen { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; padding: 30px; text-align: center; animation: fadeIn 0.5s ease; }
+        
+        .login-logo { width: 120px; height: 120px; border-radius: 50%; border: 3px solid var(--primary-theme); box-shadow: 0 0 25px var(--primary-theme-glow); margin-bottom: 15px; display: flex; justify-content: center; align-items: center; background: rgba(168, 85, 247, 0.1); }
+        .login-logo i { font-size: 60px; color: var(--primary-theme); animation: spin 4s linear infinite; }
+        
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .login-title { font-size: 1.8rem; font-weight: 900; margin-top: 10px; letter-spacing: 1px; color: white; text-shadow: 0 0 15px var(--primary-theme-glow); }
+        .login-subtitle { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 40px; margin-top: 5px; }
+
+        .key-input { width: 100%; padding: 18px 20px; border-radius: 12px; background: rgba(168, 85, 247, 0.05); border: 1px solid var(--border-color); color: white; font-size: 1rem; margin-bottom: 20px; outline: none; text-align: center; transition: 0.3s; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; }
+        .key-input::placeholder { color: var(--text-muted); font-weight: normal; letter-spacing: 0; text-transform: none; }
+        .key-input:focus { border-color: var(--primary-theme); box-shadow: 0 0 20px var(--primary-theme-glow); background: rgba(168, 85, 247, 0.1); }
+        
+        .btn-login { width: 100%; background: var(--primary-theme); border: none; color: white; padding: 16px; border-radius: 12px; font-weight: 900; font-size: 1rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; box-shadow: 0 0 20px var(--primary-theme-glow); text-transform: uppercase; transition: 0.3s; }
+        .btn-login:hover { transform: scale(0.98); }
+        .btn-login:active { transform: scale(0.95); }
+        
+        .get-key-link { margin-top: 25px; color: var(--text-muted); font-size: 0.85rem; text-decoration: none; border-bottom: 1px dashed var(--text-muted); padding-bottom: 2px; transition: 0.3s; display: inline-block; }
+        .get-key-link:hover { color: var(--primary-theme); border-color: var(--primary-theme); }
+
+        /* ================== MAIN APP ================== */
+        #main-app { display: none; animation: fadeIn 0.8s ease; }
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; }
+        .logo { display: flex; align-items: center; gap: 10px; color: var(--primary-theme); font-weight: 900; font-size: 1.1rem; letter-spacing: 1px; text-shadow: 0 0 10px var(--primary-theme-glow); }
+        .logo i { font-size: 22px; }
+        .user-badge { background-color: var(--panel-bg); border: 1px solid var(--border-color); padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; display: flex; align-items: center; gap: 8px; box-shadow: 0 0 5px var(--primary-theme-glow); }
+        
+        .nav-bar { display: flex; justify-content: space-between; padding: 0 10px; margin-bottom: 25px; }
+        .nav-item { display: flex; align-items: center; gap: 5px; padding: 10px 12px; border-radius: 25px; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all 0.3s; }
+        .nav-item.active { background-color: var(--primary-theme); color: white; box-shadow: 0 0 15px var(--primary-theme-glow); }
+
+        .profile-section { text-align: center; margin-bottom: 25px; }
+        .avatar { width: 90px; height: 90px; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px var(--primary-theme-glow); border: 3px solid var(--primary-theme); background: rgba(168, 85, 247, 0.1); }
+        .avatar i { font-size: 45px; color: var(--primary-theme); animation: spin 8s linear infinite; }
+        .profile-name { font-size: 1.1rem; color: var(--primary-theme); font-weight: bold; margin-bottom: 5px; text-shadow: 0 0 5px var(--primary-theme-glow); }
+        .profile-role { font-size: 1.2rem; font-weight: 900; letter-spacing: 2px; margin-bottom: 5px; }
+        .profile-version { font-size: 0.75rem; color: var(--text-muted); }
+
+        .content-area { background-color: var(--panel-bg); border-top-left-radius: 30px; border-top-right-radius: 30px; border: 1px solid var(--border-color); border-bottom: none; padding: 20px; padding-bottom: 50px; min-height: 500px; box-shadow: 0 -5px 20px rgba(168, 85, 247, 0.1); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .section-title { display: flex; align-items: center; gap: 10px; color: var(--primary-theme); margin-bottom: 20px; font-weight: 900; font-size: 1rem; text-transform: uppercase; }
+
+        /* ================== TAB HOME ================== */
+        .status-banner { background: rgba(0, 255, 65, 0.05); border: 1px solid var(--success-green); border-radius: 12px; padding: 15px; display: flex; align-items: center; gap: 15px; margin-bottom: 20px; box-shadow: 0 0 15px rgba(0, 255, 65, 0.1); }
+        .status-banner i { font-size: 2rem; color: var(--success-green); text-shadow: 0 0 10px rgba(0, 255, 65, 0.5); }
+        .status-banner h4 { color: var(--success-green); margin-bottom: 3px; font-size: 0.9rem; text-transform: uppercase; }
+        .status-banner p { color: var(--text-muted); font-size: 0.75rem; }
+        .account-box { background: rgba(0,0,0,0.5); border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; margin-bottom: 20px; }
+        .acc-row { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 10px; color: var(--text-main); font-weight: 600; }
+        .acc-row:last-child { margin-bottom: 0; }
+        .acc-row span:first-child { color: var(--text-muted); font-weight: normal; }
+        .acc-vip { color: var(--gold-vip); font-weight: bold; text-shadow: 0 0 8px rgba(255, 215, 0, 0.5); display: flex; align-items: center; gap: 5px; }
+        .btn-inject { width: 100%; background: var(--primary-theme); border: none; color: white; padding: 16px; border-radius: 12px; font-weight: 900; font-size: 1rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 20px; box-shadow: 0 0 20px var(--primary-theme-glow); text-transform: uppercase; transition: 0.3s; }
+        .btn-inject:hover { transform: scale(0.98); }
+        .btn-inject.loading { background: #e68a00; box-shadow: 0 0 20px rgba(230, 138, 0, 0.4); pointer-events: none; }
+        .btn-inject.success { background: var(--success-green); box-shadow: 0 0 20px rgba(0, 255, 65, 0.4); pointer-events: none; }
+        .news-box { background: rgba(0,0,0,0.5); border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; }
+        .news-box h4 { font-size: 0.85rem; color: var(--primary-theme); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .news-box ul { padding-left: 20px; color: var(--text-muted); font-size: 0.75rem; line-height: 1.8; }
+        .news-box li span { color: var(--primary-theme); font-weight: bold; }
+
+        /* ================== TAB FUNCTION ================== */
+        .grid-container { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 25px; }
+        .toggle-card { background-color: rgba(0,0,0,0.5); border: 1px solid var(--border-color); border-radius: 12px; padding: 12px 10px; display: flex; justify-content: space-between; align-items: center; }
+        .toggle-info { display: flex; flex-direction: column; gap: 3px; }
+        .toggle-title { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 700; }
+        .toggle-title i { color: var(--primary-theme); width: 16px; text-align: center; }
+        .toggle-desc { font-size: 0.65rem; color: var(--text-muted); }
+        .switch { position: relative; display: inline-block; width: 36px; height: 18px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #333; transition: .3s; border-radius: 20px; }
+        .slider:before { position: absolute; content: ""; height: 12px; width: 12px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary-theme); box-shadow: 0 0 10px var(--primary-theme-glow); }
+        input:checked + .slider:before { transform: translateX(18px); }
+        .switch-container { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .status-text { font-size: 0.6rem; color: var(--text-muted); font-weight: bold; }
+        .status-text.on { color: var(--primary-theme); }
+        .slider-group { margin-bottom: 20px; }
+        .slider-header { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.8rem; font-weight: 800; }
+        .slider-value { color: var(--primary-theme); font-size: 0.9rem; }
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range]:focus { outline: none; }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 6px; cursor: pointer; background: var(--border-color); border-radius: 3px; }
+        input[type=range]::-webkit-slider-thumb { height: 18px; width: 18px; border-radius: 50%; background: var(--primary-theme); cursor: pointer; -webkit-appearance: none; margin-top: -6px; box-shadow: 0 0 10px var(--primary-theme-glow); border: 2px solid #fff; }
+        .bottom-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
+        .btn-outline { border: 1px solid var(--primary-theme); color: white; background: transparent; padding: 12px; border-radius: 10px; text-align: center; font-weight: bold; font-size: 0.85rem; cursor: pointer; transition: 0.2s; }
+        .btn-outline:active { transform: scale(0.95); }
+
+        /* ================== TAB FLEALTIME ================== */
+        .select-device-container { background: rgba(0,0,0,0.5); border: 1px solid var(--border-color); padding: 15px; border-radius: 12px; margin-bottom: 20px; }
+        .device-selector-label { font-size: 0.8rem; font-weight: bold; color: var(--text-muted); margin-bottom: 8px; display: block; }
+        .device-select-box { width: 100%; padding: 12px; background: rgba(15, 8, 25, 0.9); border: 1px solid var(--border-color); color: white; border-radius: 8px; font-size: 0.85rem; font-weight: 600; outline: none; margin-top: 5px; transition: 0.3s; }
+        .device-select-box:focus { border-color: var(--primary-theme); box-shadow: 0 0 10px var(--primary-theme-glow); }
+        .device-info { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+        .section-subtitle { font-size: 0.85rem; font-weight: bold; color: var(--text-main); margin-bottom: 12px; margin-top: 20px;}
+        .btn-row { display: flex; justify-content: space-between; gap: 10px; }
+        .btn-box { flex: 1; background: rgba(0,0,0,0.5); border: 1px solid var(--border-color); padding: 12px 5px; border-radius: 12px; text-align: center; font-size: 0.75rem; font-weight: bold; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--text-muted); transition: 0.3s; }
+        .btn-box.active { border-color: var(--primary-theme); color: var(--primary-theme); background: rgba(168, 85, 247, 0.1); box-shadow: 0 0 10px var(--primary-theme-glow); }
+        .btn-box.active i { color: var(--primary-theme); }
+        .stats-row { display: flex; justify-content: space-around; margin: 25px 0; text-align: center; }
+        .stat-title { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-bottom: 5px; }
+        .stat-value { font-size: 1.8rem; font-weight: 900; color: var(--primary-theme); text-shadow: 0 0 10px var(--primary-theme-glow); }
+        .action-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 25px; }
+        .btn-circle { background: rgba(0,0,0,0.5); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px 5px; text-align: center; font-size: 0.7rem; font-weight: bold; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--text-muted); transition: 0.2s;}
+        .btn-circle:active { transform: scale(0.9); }
+        .btn-circle.active-red { background: var(--primary-theme); border-color: var(--primary-theme); color: white; box-shadow: 0 0 15px var(--primary-theme-glow); }
+        .console-box { background-color: rgba(0,0,0,0.8); border: 1px solid var(--border-color); border-radius: 10px; padding: 15px; height: 160px; overflow-y: auto; font-family: 'Courier New', Courier, monospace; font-size: 0.7rem; line-height: 1.6; margin-bottom: 25px; }
+        .log-time { color: #8e7cc3; }
+        .log-msg.success { color: var(--success-green); }
+        .log-msg.info { color: #e0d4f5; }
+        .log-msg.warning { color: #ffeb3b; }
+        .booster-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px;}
+        .btn-boost { background: rgba(0,0,0,0.5); border: 1px solid var(--border-color); padding: 15px 5px; border-radius: 12px; text-align: center; font-size: 0.7rem; font-weight: 700; cursor: pointer; color: var(--text-muted); transition: 0.2s; }
+        .btn-boost.active { border-color: var(--primary-theme); color: white; box-shadow: 0 0 10px var(--primary-theme-glow); }
+        .btn-full-width { width: 100%; background: rgba(0,0,0,0.5); border: 1px solid var(--primary-theme); color: white; padding: 15px; border-radius: 12px; font-weight: bold; font-size: 0.9rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; transition: 0.3s; }
+        .btn-full-width:hover { background: var(--primary-theme); box-shadow: 0 0 15px var(--primary-theme-glow); }
+        .btn-full-width:active { transform: scale(0.98); }
+
+        /* ================== TAB INFO ================== */
+        .info-card { background-color: rgba(0,0,0,0.5); border: 1px solid var(--border-color); border-radius: 15px; padding: 30px 20px; text-align: center; box-shadow: 0 0 20px rgba(168, 85, 247, 0.05); }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div id="login-screen">
+            <div class="login-logo">
+                <i class="fa-solid fa-gear"></i>
+            </div>
+            <div class="login-title">Sasuke</div>
+            <div class="login-subtitle">Hệ thống tối ưu Game by Sasuke</div>
+            <input type="text" id="key-input" class="key-input" placeholder="Nhập Key để vào..." autocomplete="off">
+            <button class="btn-login" id="login-btn" onclick="checkKey()"><i class="fa-solid fa-right-to-bracket"></i> ĐĂNG NHẬP</button>
+            <a href="https://zalo.me/0528702586" target="_blank" class="get-key-link" onclick="playAudio('click')"><i class="fa-solid fa-key"></i> Bạn chưa có Key? Mua Key tại đây</a>
+        </div>
+
+        <div id="main-app">
+            <div class="header">
+                <div class="logo"><i class="fa-solid fa-gear fa-spin"></i> Sasuke</div>
+                <div class="user-badge"><i class="fa-solid fa-circle-user"></i> ZYROX</div>
+            </div>
+            <div class="nav-bar">
+                <div class="nav-item active" onclick="switchTab('tab-home', this)"><i class="fa-solid fa-house"></i> Home</div>
+                <div class="nav-item" onclick="switchTab('tab-function', this)"><i class="fa-solid fa-bolt"></i> Function</div>
+                <div class="nav-item" onclick="switchTab('tab-flealtime', this)"><i class="fa-regular fa-clock"></i> Flealtime</div>
+                <div class="nav-item" onclick="switchTab('tab-info', this)"><i class="fa-solid fa-circle-info"></i> Info</div>
+            </div>
+            <div class="profile-section">
+                <div class="avatar"><i class="fa-solid fa-gear"></i></div>
+                <div class="profile-name">Sasuke v2 | Zalo: 0528702586</div>
+                <div class="profile-role">Zyrox SYSTEM</div>
+                <div class="profile-version"><i class="fa-solid fa-bolt"></i> Phiên bản V1 Premium</div>
+            </div>
+
+            <div class="content-area">
+                <div id="tab-home" class="tab-content active">
+                    <div class="section-title"><i class="fa-solid fa-house"></i> TRANG CHỦ</div>
+                    <div class="status-banner"><i class="fa-solid fa-shield-halved"></i><div><h4>Hệ Thống An Toàn</h4><p>Anti-Ban & Bypass đang hoạt động</p></div></div>
+                    <div class="account-box">
+                        <div class="acc-row"><span>Trạng thái Key:</span> <span class="acc-vip"><i class="fa-solid fa-crown"></i> ĐÃ KÍCH HOẠT</span></div>
+                        <div class="acc-row"><span>Thời hạn sử dụng:</span> <span id="expire-text" style="color: var(--primary-theme); font-weight: bold;">Đang tải...</span></div>
+                        <div class="acc-row"><span>Bản game:</span> <span style="color: var(--success-green);">Đã nhận diện (OB54)</span></div>
+                    </div>
+                    <button class="btn-inject" id="inject-btn" onclick="startInject()"><i class="fa-solid fa-syringe"></i> TIÊM DATA VÀO GAME</button>
+                    <div class="news-box">
+                        <h4><i class="fa-solid fa-bullhorn"></i> TIN TỨC & CẬP NHẬT</h4>
+                        <ul><li><span>[MỚI]</span> Bypass Anticheat an toàn 100% cho mùa mới.</li><li><span>[TỐI ƯU]</span> Nâng cấp Aimlock siêu dính, ghim tâm chuẩn xác.</li></ul>
+                    </div>
+                </div>
+
+                <div id="tab-function" class="tab-content">
+                    <div class="section-title"><i class="fa-solid fa-bolt"></i> CHỨC NĂNG</div>
+                    <div class="grid-container">
+                        <div class="toggle-card"><div class="toggle-info"><span class="toggle-title"><i class="fa-solid fa-crosshairs"></i> AimLock</span><span class="toggle-desc">Khóa Tâm</span></div><div class="switch-container"><label class="switch"><input type="checkbox" checked onchange="updateStatus(this)"><span class="slider"></span></label><span class="status-text on">ON</span></div></div>
+                        <div class="toggle-card"><div class="toggle-info"><span class="toggle-title"><i class="fa-solid fa-rotate"></i> Fix Lỗ</span><span class="toggle-desc">Sửa lỗi game</span></div><div class="switch-container"><label class="switch"><input type="checkbox" onchange="updateStatus(this)"><span class="slider"></span></label><span class="status-text">OFF</span></div></div>
+                        <div class="toggle-card"><div class="toggle-info"><span class="toggle-title"><i class="fa-solid fa-wave-square"></i> Fix Rung</span><span class="toggle-desc">Chống rung</span></div><div class="switch-container"><label class="switch"><input type="checkbox" checked onchange="updateStatus(this)"><span class="slider"></span></label><span class="status-text on">ON</span></div></div>
+                        <div class="toggle-card"><div class="toggle-info"><span class="toggle-title"><i class="fa-solid fa-gauge-high"></i> Fix Lag</span><span class="toggle-desc">Giảm giật</span></div><div class="switch-container"><label class="switch"><input type="checkbox" checked onchange="updateStatus(this)"><span class="slider"></span></label><span class="status-text on">ON</span></div></div>
+                        <div class="toggle-card"><div class="toggle-info"><span class="toggle-title"><i class="fa-solid fa-magnifying-glass"></i> Fix Lạc Đạn</span><span class="toggle-desc">Chỉnh ngắm</span></div><div class="switch-container"><label class="switch"><input type="checkbox" checked onchange="updateStatus(this)"><span class="slider"></span></label><span class="status-text on">ON</span></div></div>
+                        <div class="toggle-card"><div class="toggle-info"><span class="toggle-title"><i class="fa-solid fa-feather"></i> Nhẹ Tâm</span><span class="toggle-desc">Tâm nhẹ</span></div><div class="switch-container"><label class="switch"><input type="checkbox" checked onchange="updateStatus(this)"><span class="slider"></span></label><span class="status-text on">ON</span></div></div>
+                        <div class="toggle-card"><div class="toggle-info"><span class="toggle-title"><i class="fa-solid fa-anchor"></i> Ghim Tâm</span><span class="toggle-desc">Tâm chắc</span></div><div class="switch-container"><label class="switch"><input type="checkbox" onchange="updateStatus(this)"><span class="slider"></span></label><span class="status-text">OFF</span></div></div>
+                        <div class="toggle-card"><div class="toggle-info"><span class="toggle-title"><i class="fa-solid fa-rocket"></i> Mượt Máy</span><span class="toggle-desc">Tối ưu FPS</span></div><div class="switch-container"><label class="switch"><input type="checkbox" checked onchange="updateStatus(this)"><span class="slider"></span></label><span class="status-text on">ON</span></div></div>
+                    </div>
+                    <div class="slider-group"><div class="slider-header"><span>AIMLOCK</span><span class="slider-value" id="val-aimlock">100</span></div><input type="range" min="0" max="200" value="100" oninput="document.getElementById('val-aimlock').innerText = this.value"></div>
+                    <div class="slider-group"><div class="slider-header"><span>SENSITIVY</span><span class="slider-value" id="val-sensi">100</span></div><input type="range" min="0" max="200" value="100" oninput="document.getElementById('val-sensi').innerText = this.value"></div>
+                    <div class="slider-group"><div class="slider-header"><span>FIX ALL</span><span class="slider-value" id="val-fix">100</span></div><input type="range" min="0" max="200" value="100" oninput="document.getElementById('val-fix').innerText = this.value"></div>
+                    <div class="bottom-buttons">
+                        <div class="btn-outline" onclick="playAudio('click')">TÂM ẢO OFF</div>
+                        <div class="btn-outline" style="background-color: var(--primary-theme); border-color: var(--primary-theme); box-shadow: 0 0 10px var(--primary-theme-glow);" onclick="playAudio('click')">TÂM ẢO ON</div>
+                    </div>
+                </div>
+
+                <div id="tab-flealtime" class="tab-content">
+                    <div class="section-title"><i class="fa-regular fa-clock"></i> FLEALTIME</div>
+                    
+                    <div class="select-device-container">
+                        <span class="device-selector-label"><i class="fa-solid fa-sliders"></i> CHỌN HỆ ĐIỀU HÀNH</span>
+                        <select id="os-selector" class="device-select-box" onchange="handleOSChange()">
+                            <option value="none">-- Chọn Hệ Điều Hành --</option>
+                            <option value="android">Android (Samsung, Oppo, Xiaomi...)</option>
+                            <option value="ios">iOS (iPhone / iPad)</option>
+                        </select>
+
+                        <div id="model-container" style="display: none; margin-top: 15px;">
+                            <span class="device-selector-label"><i class="fa-solid fa-mobile-screen-button"></i> CHỌN DÒNG MÁY CHI TIẾT</span>
+                            <select id="model-selector" class="device-select-box" onchange="handleModelChange()">
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="device-info" id="current-device-display"><i class="fa-solid fa-mobile-screen"></i> DEVICE: CHƯA CHỌN THIẾT BỊ</div>
+                    
+                    <div class="section-subtitle">CHẾ ĐỘ TĂNG TỐC</div>
+                    <div class="btn-row">
+                        <div class="btn-box" onclick="selectGroupBtn(this, 'btn-box')"><i class="fa-solid fa-feather"></i> Mượt Mà</div>
+                        <div class="btn-box active" onclick="selectGroupBtn(this, 'btn-box')"><i class="fa-solid fa-scale-balanced"></i> Tiêu Chuẩn</div>
+                        <div class="btn-box" onclick="selectGroupBtn(this, 'btn-box')"><i class="fa-solid fa-rocket"></i> Cao Cấp</div>
+                    </div>
+                    <div class="section-subtitle">DPI TRICK TARGET</div>
+                    <div class="btn-row">
+                        <div class="btn-box" onclick="selectGroupBtn(this, 'btn-box-dpi')">1.0x</div>
+                        <div class="btn-box active" onclick="selectGroupBtn(this, 'btn-box-dpi')">2.0x</div>
+                        <div class="btn-box" onclick="selectGroupBtn(this, 'btn-box-dpi')">3.0x</div>
+                    </div>
+                    <div class="stats-row">
+                        <div><div class="stat-title">CPU Load</div><div class="stat-value" id="cpu-load">152%</div></div>
+                        <div><div class="stat-title">RAM Usage</div><div class="stat-value" id="ram-usage">166%</div></div>
+                    </div>
+                    <div class="action-grid">
+                        <div class="btn-circle" onclick="runConsoleCommand('Dọn RAM', 'Đang dọn RAM...', 'Dọn RAM thành công! RAM đã được giải phóng')"><i class="fa-solid fa-broom"></i> Dọn<br>RAM</div>
+                        <div class="btn-circle" onclick="runConsoleCommand('Dọn CPU', 'Đang tối ưu CPU...', 'Dọn CPU thành công! CPU đã được tối ưu')"><i class="fa-solid fa-microchip"></i> Dọn<br>CPU</div>
+                        <div class="btn-circle" onclick="playAudio('click'); addConsoleLog('Lock FPS ĐÃ TẮT', 'info')"><i class="fa-solid fa-lock-open"></i> Lock FPS<br>OFF</div>
+                        <div class="btn-circle active-red" onclick="playAudio('click'); addConsoleLog('Lock FPS ĐÃ BẬT', 'success'); addConsoleLog('FPS đã được khóa ở mức tối ưu', 'success')"><i class="fa-solid fa-lock"></i> Lock FPS<br>ON</div>
+                    </div>
+                    <div class="section-title" style="font-size: 0.9rem;"><i class="fa-solid fa-terminal"></i> SYSTEM CONSOLE</div>
+                    <div class="console-box" id="sys-console">
+                        <div><span class="log-time">[20:46:14]</span> > <span class="log-msg info">Hệ thống đã sẵn sàng...</span></div>
+                    </div>
+                    <div class="section-title" style="font-size: 0.9rem;"><i class="fa-solid fa-gamepad"></i> BOOSTER GAME</div>
+                    <div class="booster-grid">
+                        <div class="btn-boost" onclick="selectGroupBtn(this, 'btn-boost')"><i class="fa-solid fa-fire"></i> FREE FIRE<br>BOOSTER</div>
+                        <div class="btn-boost active" onclick="selectGroupBtn(this, 'btn-boost')"><i class="fa-solid fa-fire-flame-curved"></i> FREE FIRE<br>MAX</div>
+                        <div class="btn-boost" onclick="selectGroupBtn(this, 'btn-boost')"><i class="fa-solid fa-gamepad"></i> GAME<br>BOOSTER</div>
+                    </div>
+                    <button class="btn-full-width" onclick="playAudio('click'); addConsoleLog('Đang khởi động tiến trình tối ưu vào game...', 'warning')">
+                        <i class="fa-solid fa-wrench"></i> Khởi động tối ưu vào game
+                    </button>
+                </div>
+
+                <!-- PHẦN INFO ĐÃ ĐƯỢC THAY ĐỔI LẠI TOÀN BỘ THEO YÊU CẦU -->
+                <div id="tab-info" class="tab-content">
+                    <div class="section-title"><i class="fa-solid fa-user-shield"></i> THÔNG TIN TÀI KHOẢN</div>
+                    <div class="info-card">
+                        <div class="avatar" style="margin-bottom: 15px; width: 75px; height: 75px; background: rgba(168, 85, 247, 0.1); border-color: var(--gold-vip); box-shadow: 0 0 25px rgba(255, 215, 0, 0.2);">
+                            <i class="fa-solid fa-crown" style="color: var(--gold-vip); animation: none; font-size: 35px;"></i>
+                        </div>
+                        <h3 style="color: var(--text-main); margin-bottom: 5px; text-transform: uppercase; font-weight: 900; letter-spacing: 1px;">Thành Viên Premium</h3>
+                        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 25px;">Hệ thống tối ưu Sasuke V2</p>
+                        
+                        <div style="background: rgba(0,0,0,0.6); border: 1px solid var(--primary-theme); border-radius: 12px; padding: 18px; text-align: left; box-shadow: 0 0 20px rgba(168, 85, 247, 0.15);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px dashed var(--border-color); padding-bottom: 15px;">
+                                <span style="color: var(--text-muted); font-size: 0.85rem; font-weight: 600;"><i class="fa-solid fa-key" style="color: var(--primary-theme);"></i> Trạng thái Key:</span>
+                                <span style="color: var(--success-green); font-weight: bold; font-size: 0.85rem; text-shadow: 0 0 8px rgba(0,255,65,0.4);"><i class="fa-solid fa-circle-check"></i> Đang hoạt động</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="color: var(--text-muted); font-size: 0.85rem; font-weight: 600;"><i class="fa-regular fa-clock" style="color: var(--primary-theme);"></i> Thời hạn còn lại:</span>
+                                <span id="expire-text-info" style="color: var(--gold-vip); font-weight: 900; font-size: 1.05rem; text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);">Đang tải...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- KẾT THÚC PHẦN INFO MỚI -->
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================= HỆ THỐNG ÂM THANH =================
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playAudio(type) {
+            if (audioCtx.state === 'suspended') { audioCtx.resume(); }
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            if (type === 'click') {
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(600, audioCtx.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + 0.1);
+            } else if (type === 'success') {
+                oscillator.type = 'triangle';
+                oscillator.frequency.setValueAtTime(400, audioCtx.currentTime);
+                oscillator.frequency.linearRampToValueAtTime(800, audioCtx.currentTime + 0.2);
+                gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                gainNode.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + 0.2);
+            } else if (type === 'error') {
+                oscillator.type = 'sawtooth';
+                oscillator.frequency.setValueAtTime(300, audioCtx.currentTime);
+                oscillator.frequency.linearRampToValueAtTime(150, audioCtx.currentTime + 0.3);
+                gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                gainNode.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + 0.3);
+            }
+        }
+
+        // ================= HỆ THỐNG DATA KEY =================
+        const durationMap = {
+            '1 Ngày': 1 * 24 * 60 * 60 * 1000,
+            '7 Ngày': 7 * 24 * 60 * 60 * 1000,
+            '30 Ngày': 30 * 24 * 60 * 60 * 1000,
+            'Vĩnh viễn': 9999 * 24 * 60 * 60 * 1000
+        };
+
+        const k1D = ("D1-A89F-2B4C D1-X7P2-M9L1 D1-Q5W8-E3R4 D1-T1Y6-U9I2 D1-O4P7-A3S8 D1-D2F5-G9H1 D1-J8K3-L6Z7 D1-X4C9-V2B5 D1-N1M8-Q7W3 D1-E6R2-T5Y9 D1-U3I8-O1P4 D1-A7S2-D5F9 D1-G4H8-J1K6 D1-L9Z3-X7C2 D1-V5B1-N8M4 D1-Q2W6-E9R3 D1-T7Y1-U4I8 D1-O5P9-A2S6 D1-D8F3-G7H1 D1-J4K9-L2Z5 D1-X1C6-V8B3 D1-N9M4-Q2W7 D1-E5R1-T8Y3 D1-U6I2-O9P4 D1-A1S7-D3F8 D1-G9H4-J2K5 D1-L6Z1-X8C3 D1-V4B9-N2M7 D1-Q8W3-E1R6 D1-T5Y9-U2I7 D1-O3P8-A1S4 D1-D9F2-G6H8 D1-J7K1-L5Z9 D1-X3C8-V4B1 D1-N6M2-Q9W5 D1-E8R4-T1Y7 D1-U2I6-O3P9 D1-A5S1-D8F4 D1-G2H7-J9K3 D1-L4Z8-X1C6 D1-V9B3-N5M2 D1-Q1W7-E4R8 D1-T6Y2-U9I5 D1-O8P4-A7S1 D1-D3F9-G2H6 D1-J5K1-L8Z4 D1-X9C5-V2B7 D1-N4M8-Q3W1 D1-E7R9-T2Y5 D1-U1I4-O8P2 D1-A6S3-D9F7 D1-G5H1-J4K8 D1-L2Z7-X9C3 D1-V8B4-N1M6 D1-Q5W2-E7R9 D1-T3Y8-U1I4 D1-O9P5-A2S7 D1-D4F1-G8H3 D1-J6K9-L2Z5 D1-X7C4-V1B8 D1-N3M6-Q9W2 D1-E2R5-T8Y1 D1-U7I3-O6P9 D1-A4S8-D1F5 D1-G9H2-J7K4 D1-L1Z6-X3C8 D1-V5B9-N4M2 D1-Q8W1-E6R3 D1-T2Y7-U4I9 D1-O5P1-A8S3 D1-D9F4-G2H7 D1-J3K8-L5Z1 D1-X6C2-V9B4 D1-N1M7-Q3W8 D1-E4R9-T5Y2 D1-U8I1-O7P4 D1-A2S6-D9F3 D1-G7H4-J1K8 D1-L5Z9-X2C6 D1-V3B8-N1M5 D1-Q9W4-E2R7 D1-T1Y6-U8I3 D1-O4P9-A5S1 D1-D8F2-G6H9 D1-J2K7-L4Z8 D1-X9C3-V1B6 D1-N5M2-Q7W9 D1-E3R8-T4Y1 D1-U6I9-O2P5 D1-A1S7-D4F8 D1-G8H3-J5K9 D1-L2Z6-X1C7 D1-V9B4-N8M2 D1-Q4W1-E5R9 D1-T7Y2-U6I3 M30-P8O1-I4U7").split(" ");
+        const k7D = ("W7-M2N8-B5V1 W7-C9X3-Z6L4 W7-K1J7-H2G8 W7-F4D9-S5A1 W7-P8O3-I7U2 W7-Y1T6-R9E4 W7-W5Q2-M8N1 W7-B7V4-C9X2 W7-Z3L8-K1J5 W7-H6G9-F2D7 W7-S4A1-P8O3 W7-I5U9-Y2T7 W7-R1E6-W4Q8 W7-M9N3-B5V2 W7-C7X1-Z8L4 W7-K6J9-H3G5 W7-F1D8-S2A7 W7-P4O9-I1U6 W7-Y3T8-R5E2 W7-W7Q1-M4N9 W7-B2V6-C8X3 W7-Z5L1-K7J9 W7-H4G8-F3D2 W7-S9A5-P1O7 W7-I6U2-Y8T4 W7-R3E9-W1Q6 W7-M5N2-B7V8 W7-C1X4-Z9L3 W7-K8J5-H2G6 W7-F7D1-S4A9 W7-P2O8-I3U5 W7-Y9T4-R6E1 W7-W2Q7-M5N3 W7-B8V1-C6X9 W7-Z4L7-K2J8 W7-H9G3-F5D1 W7-S6A2-P9O4 W7-I1U7-Y3T8 W7-R5E2-W8Q4 W7-M7N1-B9V5 W7-C3X6-Z2L8 W7-K4J9-H1G7 W7-F8D5-S3A6 W7-P1O4-I9U2 W7-Y7T3-R8E5 W7-W9Q2-M6N1 W7-B4V8-C5X3 W7-Z1L9-K7J2 W7-H5G4-F8D1 W7-S2A7-P3O9 W7-I8U1-Y6T4 W7-R2E9-W5Q7 W7-M3N6-B1V8 W7-C9X2-Z4L5 W7-K7J1-H8G3 W7-F6D9-S2A4 W7-P5O1-I7U8 W7-Y2T6-R3E9 W7-W4Q8-M1N5 W7-B9V3-C7X2 W7-Z8L4-K6J1 W7-H2G7-F9D5 W7-S1A3-P8O4 W7-I6U9-Y2T7 W7-R4E1-W5Q8 W7-M8N2-B6V9 W7-C3X7-Z1L4 W7-K9J5-H2G8 W7-F7D1-S4A6 W7-P2O9-I3U5 W7-Y8T4-R1E7 W7-W6Q2-M9N3 W7-B5V1-C8X4 W7-Z2L7-K9J6 W7-H4G1-F5D8 W7-S3A9-P2O7 W7-I1U5-Y8T3 W7-R6E2-W9Q4 W7-M7N1-B3V6 W7-C4X9-Z5L2 W7-K8J3-H7G1 W7-F2D6-S9A4 W7-P5O8-I1U7 W7-Y3T9-R4E2 W7-W1Q6-M8N5 W7-B2V7-C3X9 W7-Z6L1-K4J8 W7-H9G5-F2D7 W7-S1A4-P6O3 W7-I8U2-Y9T5 W7-R7E1-W3Q6 W7-M4N8-B2V5 W7-C1X7-Z9L3 W7-K5J2-H6G8 W7-F3D9-S1A4 W7-P7O5-I2U9 W7-Y4T1-R8E6 W7-W2Q9-M5N3").split(" ");
+        const k30D = ("M30-P8O1-I4U7 M30-Y2T9-R5E3 M30-W6Q8-M1N4 M30-B7V2-C9X5 M30-Z3L8-K6J1 M30-H4G9-F2D7 M30-S5A1-P8O3 M30-I2U6-Y9T4 M30-R7E1-W3Q8 M30-M5N2-B6V9 M30-C4X7-Z1L8 M30-K9J3-H5G2 M30-F1D6-S8A4 M30-P3O9-I2U7 M30-Y5T1-R8E4 M30-W9Q2-M6N3 M30-B4V8-C1X7 M30-Z2L5-K9J4 M30-H7G1-F3D8 M30-S6A2-P5O9 M30-I1U4-Y8T2 M30-R3E7-W9Q5 M30-M8N1-B4V6 M30-C2X9-Z7L3 M30-K5J8-H1G4 M30-F9D2-S7A6 M30-P1O4-I8U3 M30-Y6T5-R2E9 M30-W4Q1-M7N5 M30-B9V3-C8X2 M30-Z6L1-K4J7 M30-H8G5-F2D9 M30-S3A7-P1O6 M30-I9U2-Y4T8 M30-R5E3-W7Q1 M30-M2N8-B5V9 M30-C7X4-Z1L6 M30-K3J9-H2G5 M30-F8D1-S4A7 M30-P2O6-I9U3 M30-Y1T8-R4E2 M30-W5Q7-M9N1 M30-B3V6-C2X8 M30-Z9L4-K7J1 M30-H6G2-F5D8 M30-S1A9-P4O3 M30-I7U5-Y2T6 M30-R8E1-W3Q9 M30-M4N7-B1V5 M30-C6X2-Z8L9 M30-K1J4-H7G3 M30-F5D9-S2A8 M30-P7O1-I6U4 M30-Y3T8-R9E5 M30-W2Q6-M8N3 M30-B1V5-C4X7 M30-Z8L2-K9J6 M30-H3G7-F1D4 M30-S9A5-P2O8 M30-I4U1-Y7T3 M30-R6E9-W5Q2 M30-M3N1-B8V6 M30-C5X4-Z2L9 M30-K7J8-H1G3 M30-F4D6-S9A1 M30-P8O2-I5U7 M30-Y1T4-R3E8 M30-W9Q5-M2N6 M30-B7V1-C3X9 M30-Z4L8-K6J2 M30-H2G5-F7D1 M30-S3A9-P4O6 M30-I8U2-Y1T5 M30-R7E4-W9Q3 M30-M5N8-B2V1 M30-C1X6-Z9L4 M30-K8J3-H5G7 M30-F2D9-S1A6 M30-P6O4-I8U2 M30-Y3T7-R1E5 M30-W4Q9-M6N2 M30-B8V5-C7X1 M30-Z2L3-K9J4 M30-H6G1-F8D5 M30-S7A2-P3O9 M30-I5U1-Y4T6 M30-R2E8-W7Q3 M30-M9N4-B1V5 M30-C3X8-Z6L2").split(" ");
+        const kLife = ("LIFE-9B3V-4C8X LIFE-7Z1L-6K2J LIFE-5H9G-1F4D LIFE-3S8A-2P7O LIFE-1I6U-9Y5T LIFE-8R4E-3W1Q LIFE-2M7N-5B9V LIFE-6C1X-8Z3L LIFE-4K9J-7H2G LIFE-9F5D-1S6A LIFE-7P2O-8I3U LIFE-5Y1T-4R9E LIFE-3W6Q-2M7N LIFE-1B8V-5C9X LIFE-8Z4L-1K6J LIFE-2H9G-3F7D LIFE-6S1A-9P4O LIFE-4I8U-2Y5T LIFE-9R3E-7W1Q LIFE-7M5N-8B2V LIFE-5C6X-1Z9L LIFE-3K4J-7H1G LIFE-1F8D-5S2A LIFE-8P3O-9I6U LIFE-2Y7T-4R1E LIFE-6W2Q-5M9N LIFE-4B1V-8C3X LIFE-9Z5L-2K7J LIFE-7H6G-1F4D LIFE-5S9A-3P8O LIFE-3I1U-6Y2T LIFE-1R8E-9W4Q LIFE-8M3N-7B5V LIFE-2C9X-4Z1L LIFE-6K5J-8H2G LIFE-4F1D-9S6A LIFE-9P7O-3I5U LIFE-7Y2T-1R8E LIFE-5W4Q-9M6N LIFE-3B8V-2C7X LIFE-1Z3L-6K9J LIFE-8H1G-4F5D LIFE-2S6A-7P1O LIFE-6I9U-3Y8T LIFE-4R5E-2W7Q LIFE-9M1N-5B4V LIFE-7C8X-1Z3L LIFE-5K2J-9H6G LIFE-3F7D-4S1A LIFE-1P5O-8I2U").split(" ");
+
+        let validKeys = {};
+        k1D.forEach(k => validKeys[k] = '1 Ngày');
+        k7D.forEach(k => validKeys[k] = '7 Ngày');
+        k30D.forEach(k => validKeys[k] = '30 Ngày');
+        kLife.forEach(k => validKeys[k] = 'Vĩnh viễn');
+
+        window.onload = function() {
+            const savedExpiry = localStorage.getItem('zyrox_expiry');
+            const savedDuration = localStorage.getItem('zyrox_duration');
+            if(savedExpiry) {
+                if(Date.now() > parseInt(savedExpiry)) {
+                    localStorage.removeItem('zyrox_expiry');
+                    localStorage.removeItem('zyrox_duration');
+                } else {
+                    document.getElementById('login-screen').style.display = 'none';
+                    document.getElementById('main-app').style.display = 'block';
+                    document.getElementById('expire-text').innerText = savedDuration;
+                    // TRUYỀN DỮ LIỆU SANG TAB INFO
+                    if(document.getElementById('expire-text-info')) {
+                        document.getElementById('expire-text-info').innerText = savedDuration;
+                    }
+                    startExpiryCheck();
+                }
+            }
+        };
+
+        function checkKey() {
+            playAudio('click');
+            const rawInput = document.getElementById('key-input').value.trim().toUpperCase();
+            
+            const btn = document.getElementById('login-btn');
+            if (rawInput === "") { playAudio('error'); alert("Vui lòng nhập Key để vào hệ thống!"); return; }
+
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ĐANG KIỂM TRA...';
+            btn.style.pointerEvents = 'none';
+            btn.style.background = '#8a2be2';
+            btn.style.boxShadow = '0 0 20px rgba(138, 43, 226, 0.4)';
+
+            setTimeout(() => {
+                if (validKeys[rawInput]) {
+                    playAudio('success');
+                    const duration = validKeys[rawInput];
+                    btn.innerHTML = `<i class="fa-solid fa-check"></i> KEY HỢP LỆ (${duration.toUpperCase()})`;
+                    btn.style.background = 'var(--success-green)';
+                    btn.style.boxShadow = '0 0 20px rgba(0, 255, 65, 0.4)';
+                    document.getElementById('expire-text').innerText = duration;
+                    
+                    // TRUYỀN DỮ LIỆU SANG TAB INFO KHI NHẬP KEY MỚI
+                    if(document.getElementById('expire-text-info')) {
+                        document.getElementById('expire-text-info').innerText = duration;
+                    }
+
+                    const ms = durationMap[duration];
+                    localStorage.setItem('zyrox_expiry', Date.now() + ms);
+                    localStorage.setItem('zyrox_duration', duration);
+
+                    setTimeout(() => {
+                        document.getElementById('login-screen').style.display = 'none';
+                        document.getElementById('main-app').style.display = 'block';
+                        startExpiryCheck();
+                    }, 500);
+                } else {
+                    playAudio('error');
+                    btn.innerHTML = '<i class="fa-solid fa-xmark"></i> KEY KHÔNG TỒN TẠI';
+                    btn.style.background = 'var(--primary-theme)';
+                    btn.style.boxShadow = '0 0 20px var(--primary-theme-glow)';
+                    
+                    setTimeout(() => {
+                        btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> ĐĂNG NHẬP';
+                        btn.style.pointerEvents = 'auto';
+                    }, 1500);
+                }
+            }, 800); 
+        }
+
+        function startExpiryCheck() {
+            if(typeof expiryTimer !== 'undefined') clearInterval(expiryTimer);
+            var expiryTimer = setInterval(() => {
+                const savedExpiry = localStorage.getItem('zyrox_expiry');
+                if(savedExpiry && Date.now() > parseInt(savedExpiry)) {
+                    playAudio('error');
+                    alert("Thời gian sử dụng Key đã hết! Hệ thống tự động văng.");
+                    localStorage.removeItem('zyrox_expiry');
+                    localStorage.removeItem('zyrox_duration');
+                    document.getElementById('main-app').style.display = 'none';
+                    document.getElementById('login-screen').style.display = 'flex';
+                    document.getElementById('key-input').value = '';
+                    const btn = document.getElementById('login-btn');
+                    btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> ĐĂNG NHẬP';
+                    btn.style.pointerEvents = 'auto';
+                    clearInterval(expiryTimer);
+                }
+            }, 5000); 
+        }
+
+        // ================= CÁC LOGIC CHỨC NĂNG CỦA APP =================
+        function updateStatus(checkbox) {
+            playAudio('click');
+            const statusText = checkbox.parentElement.nextElementSibling;
+            if(checkbox.checked) { statusText.innerText = "ON"; statusText.classList.add("on"); } 
+            else { statusText.innerText = "OFF"; statusText.classList.remove("on"); }
+        }
+
+        function switchTab(tabId, clickedElement) {
+            playAudio('click');
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            clickedElement.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        function selectGroupBtn(clickedElement, className) {
+            playAudio('click');
+            let siblings = clickedElement.parentElement.children;
+            for(let item of siblings) {
+                if(item.classList.contains(className) || item.tagName === 'DIV') item.classList.remove('active');
+            }
+            clickedElement.classList.add('active');
+            addConsoleLog(`Đã chọn cấu hình: ${clickedElement.innerText.replace(/\n/g, ' ')}`, 'info');
+        }
+
+        function addConsoleLog(message, type = 'info') {
+            const consoleBox = document.getElementById('sys-console');
+            const now = new Date();
+            const timeStr = `[${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}]`;
+            let icon = '';
+            if(type === 'success') icon = '<i class="fa-solid fa-check" style="margin-right:3px;"></i>';
+            else if(type === 'warning') icon = '<i class="fa-solid fa-triangle-exclamation" style="margin-right:3px;"></i>';
+            else if(type === 'info') icon = '<i class="fa-solid fa-angle-right" style="margin-right:3px;"></i>';
+            const logHTML = `<div style="margin-top:4px;"><span class="log-time">${timeStr}</span> <span class="log-msg ${type}">${icon}${message}</span></div>`;
+            consoleBox.insertAdjacentHTML('beforeend', logHTML);
+            consoleBox.scrollTop = consoleBox.scrollHeight;
+        }
+
+        function runConsoleCommand(btnName, startMsg, successMsg) {
+            playAudio('click');
+            addConsoleLog(`> Bắt đầu lệnh: ${btnName}`, 'info');
+            addConsoleLog(startMsg, 'warning');
+            setTimeout(() => { playAudio('success'); addConsoleLog(successMsg, 'success'); }, 1000);
+        }
+
+        setInterval(() => {
+            let randomCPU = Math.floor(Math.random() * (190 - 70 + 1)) + 70;
+            let randomRAM = Math.floor(Math.random() * (190 - 70 + 1)) + 70;
+            const cpuEl = document.getElementById('cpu-load');
+            const ramEl = document.getElementById('ram-usage');
+            if (cpuEl && ramEl) {
+                cpuEl.innerText = randomCPU + '%';
+                ramEl.innerText = randomRAM + '%';
+            }
+        }, 1500);
+
+        function startInject() {
+            playAudio('click');
+            const btn = document.getElementById('inject-btn');
+            btn.classList.add('loading');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ĐANG TIÊM DỮ LIỆU...';
+            setTimeout(() => {
+                playAudio('success');
+                btn.classList.remove('loading');
+                btn.classList.add('success');
+                btn.innerHTML = '<i class="fa-solid fa-check-double"></i> TIÊM THÀNH CÔNG!';
+                setTimeout(() => {
+                    btn.classList.remove('success');
+                    btn.innerHTML = '<i class="fa-solid fa-syringe"></i> TIÊM DATA VÀO GAME';
+                }, 3000);
+            }, 2500);
+        }
+
+        // ================= DANH SÁCH THIẾT BỊ HOÀN CHỈNH VÀ LOGIC XỬ LÝ MỚI =================
+        const deviceData = {
+            android: [
+                "-- Chọn dòng máy Android --",
+                "Samsung Galaxy S24 / S24 Ultra", "Samsung Galaxy S23 / S23 Ultra", "Samsung Galaxy S22 / S22 Ultra", "Samsung Galaxy Z Fold5 / Flip5", "Samsung Galaxy A54 / A34",
+                "Oppo Find X7 / X7 Ultra", "Oppo Reno11 / Reno11 Pro", "Oppo Reno10 / Reno10 Pro", "Oppo A98 / A78",
+                "Xiaomi 14 / 14 Ultra", "Xiaomi 13 / 13 Pro", "Redmi Note 13 / 13 Pro", "Redmi K70 / K70 Pro", "Poco F5 / F5 Pro",
+                "Vivo X100 / X100 Pro", "Vivo V30 / V30 Pro", "iQOO 12 / 12 Pro",
+                "Realme GT5 / GT5 Pro", "Realme 12 Pro+", "Realme C67",
+                "ASUS ROG Phone 8 / 8 Pro", "ASUS ROG Phone 7",
+                "Nubia Red Magic 9 Pro", "Nubia Red Magic 8 Pro",
+                "Dòng máy Android khác (Tối ưu chung)"
+            ],
+            ios: [
+                "-- Chọn đời iPhone / iPad --",
+                "iPhone 15 Pro / 15 Pro Max", "iPhone 15 / 15 Plus",
+                "iPhone 14 Pro / 14 Pro Max", "iPhone 14 / 14 Plus",
+                "iPhone 13 Pro / 13 Pro Max", "iPhone 13 / 13 mini",
+                "iPhone 12 Pro / 12 Pro Max", "iPhone 12 / 12 mini",
+                "iPhone 11 Pro / 11 Pro Max", "iPhone 11",
+                "iPhone XS / XS Max / XR", "iPhone X / iPhone 8 / 8 Plus",
+                "iPad Pro (M1 / M2 / M4)", "iPad Air (V4 / V5)", "iPad mini 6"
+            ]
+        };
+
+        function handleOSChange() {
+            playAudio('click');
+            const osSelect = document.getElementById('os-selector');
+            const modelContainer = document.getElementById('model-container');
+            const modelSelect = document.getElementById('model-selector');
+            const display = document.getElementById('current-device-display');
+            
+            const selectedOS = osSelect.value;
+            
+            if (selectedOS === 'none') {
+                modelContainer.style.display = 'none';
+                display.innerHTML = '<i class="fa-solid fa-mobile-screen"></i> DEVICE: CHƯA CHỌN THIẾT BỊ';
+                return;
+            }
+            
+            // Xóa danh sách cũ đi và nạp danh sách thiết bị mới tương ứng
+            modelSelect.innerHTML = '';
+            deviceData[selectedOS].forEach(model => {
+                let opt = document.createElement('option');
+                opt.value = model;
+                opt.innerText = model;
+                modelSelect.appendChild(opt);
+            });
+            
+            // Hiện dropdown chọn dòng máy cụ thể
+            modelContainer.style.display = 'block';
+            
+            // Cập nhật trạng thái hiển thị thiết bị tạm thời
+            let osText = selectedOS === 'android' ? 'ANDROID' : 'IOS';
+            display.innerHTML = `<i class="fa-solid fa-mobile-screen"></i> DEVICE: ${osText} (Chưa chọn dòng máy)`;
+            addConsoleLog(`Hệ thống chuyển sang cấu hình tối ưu: ${osText}`, 'info');
+        }
+
+        function handleModelChange() {
+            playAudio('click');
+            const osSelect = document.getElementById('os-selector');
+            const modelSelect = document.getElementById('model-selector');
+            const display = document.getElementById('current-device-display');
+            
+            if (modelSelect.selectedIndex === 0) {
+                let osText = osSelect.value === 'android' ? 'ANDROID' : 'IOS';
+                display.innerHTML = `<i class="fa-solid fa-mobile-screen"></i> DEVICE: ${osText} (Chưa chọn dòng máy)`;
+                return;
+            }
+            
+            const finalDevice = modelSelect.value;
+            // Thay đổi dòng text hiển thị DEVICE bên dưới
+            display.innerHTML = `<i class="fa-solid fa-mobile-screen"></i> DEVICE: ${finalDevice.toUpperCase()}`;
+            // Ghi nhận log vào hệ thống console
+            addConsoleLog(`Đã tải cấu hình Regedit / DPI riêng biệt cho: ${finalDevice}`, 'success');
+        }
+    </script>
+</body>
+</html>
